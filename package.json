@@ -1,0 +1,36 @@
+{
+  "name": "pulsedetect",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Camera-based pulse estimation that runs entirely in the browser and withholds readings it cannot support.",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "assets": "node scripts/copy-wasm.mjs",
+    "dev": "npm run assets && vite",
+    "build": "npm run assets && tsc --noEmit && vite build",
+    "preview": "vite preview --port 4173",
+    "test": "node scripts/test.mjs",
+    "benchmark": "node --experimental-strip-types --no-warnings scripts/benchmark.ts",
+    "analyze": "node --experimental-strip-types --no-warnings scripts/analyze.ts",
+    "e2e": "node scripts/e2e.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/archivo": "^6.0.2",
+    "@mediapipe/tasks-vision": "^1.5.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "playwright-core": "^1.66.1",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}

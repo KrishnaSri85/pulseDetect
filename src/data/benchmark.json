@@ -1,0 +1,150 @@
+{
+  "trials": 60,
+  "seconds": 24,
+  "rows": [
+    {
+      "name": "Still, good light",
+      "truth": true,
+      "windows": 1162,
+      "shownPct": 100,
+      "trialsShownPct": 100,
+      "mae": 0.13,
+      "withinFivePct": 100,
+      "ungatedMae": 0.13,
+      "v1ShownPct": 100,
+      "v1Mae": 24.08
+    },
+    {
+      "name": "Dark skin",
+      "truth": true,
+      "windows": 1159,
+      "shownPct": 23.6,
+      "trialsShownPct": 61.7,
+      "mae": 0.64,
+      "withinFivePct": 100,
+      "ungatedMae": 2.56,
+      "v1ShownPct": 100,
+      "v1Mae": 23.39
+    },
+    {
+      "name": "Weak pulse",
+      "truth": true,
+      "windows": 1155,
+      "shownPct": 80.3,
+      "trialsShownPct": 100,
+      "mae": 0.3,
+      "withinFivePct": 100,
+      "ungatedMae": 0.3,
+      "v1ShownPct": 100,
+      "v1Mae": 24.18
+    },
+    {
+      "name": "Noisy camera",
+      "truth": true,
+      "windows": 1158,
+      "shownPct": 55.3,
+      "trialsShownPct": 91.7,
+      "mae": 0.52,
+      "withinFivePct": 100,
+      "ungatedMae": 1.12,
+      "v1ShownPct": 100,
+      "v1Mae": 24.3
+    },
+    {
+      "name": "Slow, uneven camera (18 fps)",
+      "truth": true,
+      "windows": 1132,
+      "shownPct": 99.5,
+      "trialsShownPct": 100,
+      "mae": 0.18,
+      "withinFivePct": 100,
+      "ungatedMae": 0.18,
+      "v1ShownPct": 100,
+      "v1Mae": 20.9
+    },
+    {
+      "name": "Steady 15 fps, as v1 assumed",
+      "truth": true,
+      "windows": 1080,
+      "shownPct": 100,
+      "trialsShownPct": 100,
+      "mae": 0.17,
+      "withinFivePct": 100,
+      "ungatedMae": 0.17,
+      "v1ShownPct": 100,
+      "v1Mae": 14.41
+    },
+    {
+      "name": "Some movement",
+      "truth": true,
+      "windows": 1161,
+      "shownPct": 100,
+      "trialsShownPct": 100,
+      "mae": 0.14,
+      "withinFivePct": 100,
+      "ungatedMae": 0.14,
+      "v1ShownPct": 100,
+      "v1Mae": 26.62
+    },
+    {
+      "name": "Heavy movement",
+      "truth": true,
+      "windows": 1156,
+      "shownPct": 0,
+      "trialsShownPct": 0,
+      "mae": null,
+      "withinFivePct": null,
+      "ungatedMae": 0.21,
+      "v1ShownPct": 100,
+      "v1Mae": 25.93
+    },
+    {
+      "name": "Coloured flicker",
+      "truth": true,
+      "windows": 1162,
+      "shownPct": 79.4,
+      "trialsShownPct": 81.7,
+      "mae": 0.17,
+      "withinFivePct": 100,
+      "ungatedMae": 0.6,
+      "v1ShownPct": 100,
+      "v1Mae": 27.66
+    },
+    {
+      "name": "Photograph",
+      "truth": false,
+      "windows": 1165,
+      "shownPct": 0.1,
+      "trialsShownPct": 1.7,
+      "mae": null,
+      "withinFivePct": null,
+      "ungatedMae": null,
+      "v1ShownPct": 100,
+      "v1Mae": null
+    },
+    {
+      "name": "Photograph, some movement",
+      "truth": false,
+      "windows": 1160,
+      "shownPct": 0.5,
+      "trialsShownPct": 1.7,
+      "mae": null,
+      "withinFivePct": null,
+      "ungatedMae": null,
+      "v1ShownPct": 100,
+      "v1Mae": null
+    },
+    {
+      "name": "Photograph, coloured flicker",
+      "truth": false,
+      "windows": 1160,
+      "shownPct": 0,
+      "trialsShownPct": 0,
+      "mae": null,
+      "withinFivePct": null,
+      "ungatedMae": null,
+      "v1ShownPct": 100,
+      "v1Mae": null
+    }
+  ]
+}

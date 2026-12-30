@@ -22,3 +22,11 @@ Thumbs.db
 # Ignore logs and temp files
 *.log
 *.tmp
+
+# Node
+node_modules/
+dist/
+# Copied from node_modules at build time (scripts/copy-wasm.mjs)
+public/wasm/
+# Local e2e output
+.e2e/
