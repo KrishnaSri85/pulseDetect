@@ -31,11 +31,11 @@ export function Reference({ reading }: { reading: Reading | null }) {
     <section className="row">
       <div className="row-text">
         <h2>Check it against yourself</h2>
-        <p>Find the pulse in your wrist and tap along for 16 beats, or type a reading from a pulse oximeter. Pairs stay on this page until you leave it.</p>
+        <p>Find the pulse in your wrist and tap along for 16 beats, or type in a pulse-oximeter reading. Nothing is kept when you leave.</p>
       </div>
       <div className="row-body reference">
         <div className="actions">
-          <button onClick={tap}>Tap on each beat ({taps.length})</button>
+          <button onClick={tap}>Tap on each beat{taps.length > 0 && `, ${taps.length}`}</button>
           {tapped !== null && <button className="primary" onClick={() => log(tapped, 'tapped')}>Log {tapped.toFixed(0)} BPM</button>}
         </div>
         <form className="actions" onSubmit={(e) => {
@@ -45,7 +45,7 @@ export function Reference({ reading }: { reading: Reading | null }) {
           <label>Device reading <input inputMode="numeric" value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="72" /></label>
           <button disabled={!valid}>Log device reading</button>
         </form>
-        {pairs.length === 0 ? <p className="empty">No comparisons yet. Readings withheld at the time are logged too, because they count.</p> : (
+        {pairs.length === 0 ? <p className="empty">No comparisons yet. A withheld reading is logged too. It counts.</p> : (
           <>
             <div className="scroll">
               <table>

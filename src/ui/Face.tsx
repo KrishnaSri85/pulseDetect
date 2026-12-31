@@ -2,20 +2,30 @@ import type { RGB } from '../dsp/types.ts'
 
 const css = (c: RGB) => `rgb(${c.map((v) => Math.round(Math.min(255, Math.max(0, v)))).join(' ')})`
 
-/** Schematic subject: where the instrument looks. In the Lab it wears the simulated colours. */
-export function Face({ regions, control, skin }: { regions?: RGB[]; control?: RGB; skin?: RGB }) {
-  const patch = (i: number) => ({ fill: regions ? css(regions[i]) : '#ff5a6e33', stroke: '#ff7485', strokeWidth: 1.5 })
-  const wall = { fill: control ? css(control) : '#7fb0ff1f', stroke: '#8db8ff', strokeWidth: 1.5, strokeDasharray: '5 4' }
+const PATCHES = ['M156 74q44-18 88 0l4 32q-48-13-96 0Z', 'M223 150l35-6q6 26-12 47l-17-6Z', 'M177 150l-35-6q-6 26 12 47l17-6Z']
+
+/**
+ * What the instrument looks at. Solid outline: skin. Dashed outline: background. The same two
+ * line styles mark the live picture. In the Lab the figure wears the simulated colours.
+ */
+export function Face({ regions, control, labels = false }: { regions?: RGB[]; control?: RGB; labels?: boolean }) {
   return (
-    <svg className="face" viewBox="0 0 400 300" role="img" aria-label="Measured areas: forehead and both cheeks, with background patches on either side as a control">
-      <rect x="14" y="14" width="78" height="170" {...wall} />
-      <rect x="308" y="14" width="78" height="170" {...wall} />
-      <path d="M200 30c-52 0-78 36-78 88 0 62 34 122 78 122s78-60 78-122c0-52-26-88-78-88Z" fill={skin ? css(skin) : 'none'} stroke="#c9d3e0" strokeWidth="2" />
-      <path d="M160 228c-6 30-60 36-92 72M240 228c6 30 60 36 92 72" fill="none" stroke="#c9d3e0" strokeWidth="2" />
-      <path d="M150 122q16-12 32 0M218 122q16-12 32 0M200 126l-9 38q9 7 18 0M178 196q22 14 44 0" fill="none" stroke={skin ? '#14202e99' : '#c9d3e0'} strokeWidth="2" strokeLinecap="round" />
-      <path d="M156 62q44-20 88 0l4 34q-48-14-96 0Z" {...patch(0)} />
-      <path d="M222 146l36-6q6 26-12 48l-18-6Z" {...patch(1)} />
-      <path d="M178 146l-36-6q-6 26 12 48l18-6Z" {...patch(2)} />
+    <svg className="face" viewBox="0 0 400 300" role="img" aria-label="Measured areas: forehead and both cheeks, compared with the background on either side">
+      <defs>
+        <pattern id="dots" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3.5" cy="3.5" r="1.7" className="dot" /></pattern>
+      </defs>
+      {[16, 306].map((x) => <rect key={x} x={x} y="18" width="78" height="176" className="wall" style={{ fill: control && css(control) }} />)}
+      <path className="line" style={{ fill: regions && css(regions[0]) }} d="M200 34c-52 0-77 36-77 88 0 60 34 118 77 118s77-58 77-118c0-52-25-88-77-88Z" />
+      <path className="line" d="M166 233c-4 30-58 37-88 67M234 233c4 30 58 37 88 67" />
+      <path className="line" d="M152 130q14-9 28 0M220 130q14-9 28 0M200 134l-8 34q8 6 16 0M182 204h36" />
+      {PATCHES.map((d, i) => <path key={d} d={d} className="skin" style={{ fill: regions ? css(regions[i]) : 'url(#dots)' }} />)}
+      {labels && (
+        <g className="labels">
+          <text x="24" y="212">Background</text>
+          <text x="314" y="212">Background</text>
+          <path d="M247 84L270 48" /><text x="266" y="42">Skin</text>
+        </g>
+      )}
     </svg>
   )
 }

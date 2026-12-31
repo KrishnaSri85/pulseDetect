@@ -4,22 +4,22 @@ import { SIM_DEFAULTS, Simulator, type SimSettings } from '../dsp/simulate.ts'
 import type { Sample } from '../dsp/types.ts'
 import { record, type Entry } from './bench.ts'
 import { Face } from './Face.tsx'
-import { Checks, Readout, RecordStrip, SignalPath } from './Panels.tsx'
+import { CheckRail, CheckTable, PulseStrip, Readout, RecordStrip, SignalPath } from './Panels.tsx'
 
-const PRESETS: { name: string; text: string; set: Partial<SimSettings> }[] = [
-  { name: 'Good conditions', text: 'A still subject in steady light. Everything should pass.', set: {} },
-  { name: 'A photograph', text: 'The same colours with no heartbeat. The right answer is no answer.', set: { alive: false } },
-  { name: 'Flashing screen', text: 'A photograph lit by a screen flashing at 96 BPM. A clear rhythm, but not a pulse. The background gives it away.', set: { alive: false, flicker: 0.01 } },
-  { name: 'Restless subject', text: 'Head movement at the speed of a pulse, which changes the shading of the skin.', set: { motion: 0.03 } },
-  { name: 'Dark skin', text: 'Less light returns from the skin while sensor noise stays the same. Camera pulse measurement is less reliable here, and that is a known fairness problem in the field.', set: { reflectance: 0.1, pulse: 0.002 } },
+const EXPERIMENTS: { name: string; question: string; expected: string; set: Partial<SimSettings> }[] = [
+  { name: 'Steady subject', question: 'A still person in even light. Does it find the right rate?', expected: 'A reading close to the true rate', set: {} },
+  { name: 'Photograph', question: 'The same colours, no heartbeat. Does it stay silent?', expected: 'No reading', set: { alive: false } },
+  { name: 'Flashing screen', question: 'A photograph lit by a screen flashing 96 times a minute. Is it taken for a pulse?', expected: 'No reading. The background flashes too', set: { alive: false, flicker: 0.01 } },
+  { name: 'Moving head', question: 'Movement at the speed of a pulse changes the shading of the skin. Does it notice?', expected: 'No reading, because of movement', set: { motion: 0.03 } },
+  { name: 'Dark skin', question: 'Less light returns, and sensor noise stays the same. This is a known fairness problem of the method. What is left?', expected: 'Readings come and go', set: { reflectance: 0.1, pulse: 0.002 } },
 ]
 
 const SLIDERS: { key: keyof SimSettings; label: string; min: number; max: number; step: number; show: (v: number) => string }[] = [
   { key: 'bpm', label: 'True heart rate', min: 45, max: 180, step: 1, show: (v) => `${v} BPM` },
   { key: 'pulse', label: 'Pulse strength', min: 0.0005, max: 0.01, step: 0.0005, show: (v) => `${(v * 100).toFixed(2)}%` },
-  { key: 'reflectance', label: 'Light returned by skin', min: 0, max: 1, step: 0.05, show: (v) => `${Math.round(v * 100)}%` },
+  { key: 'reflectance', label: 'Light returned', min: 0, max: 1, step: 0.05, show: (v) => `${Math.round(v * 100)}%` },
   { key: 'motion', label: 'Head movement', min: 0, max: 0.05, step: 0.001, show: (v) => `${(v * 100).toFixed(1)}%` },
-  { key: 'flicker', label: 'Flashing light', min: 0, max: 0.03, step: 0.001, show: (v) => `${(v * 100).toFixed(1)}%` },
+  { key: 'flicker', label: 'Flash strength', min: 0, max: 0.03, step: 0.001, show: (v) => `${(v * 100).toFixed(1)}%` },
   { key: 'flickerBpm', label: 'Flash rate', min: 45, max: 180, step: 1, show: (v) => `${v}/min` },
   { key: 'noise', label: 'Sensor noise', min: 0, max: 1, step: 0.02, show: (v) => v.toFixed(2) },
   { key: 'fps', label: 'Camera speed', min: 10, max: 60, step: 1, show: (v) => `${v} fps` },
@@ -30,7 +30,7 @@ const PREROLL = 24
 
 export function Lab() {
   const [settings, setSettings] = useState(SIM_DEFAULTS)
-  const [preset, setPreset] = useState<number | null>(0)
+  const [experiment, setExperiment] = useState<number | null>(0)
   const [, setRevision] = useState(0)
   const bench = useRef<{ session: Session; history: Entry[]; last: Sample | null; rev: number }>(
     { session: new Session(), history: [], last: null, rev: 0 },
@@ -70,50 +70,59 @@ export function Lab() {
   }, [settings])
 
   const { session, history, last, rev } = bench.current
+  const current = experiment === null ? null : EXPERIMENTS[experiment]
+  const bpm = session.reading?.bpm ?? null
   return (
     <>
-      <div className="intro">
-        <h1>Lab: a subject whose pulse you control</h1>
-        <p>This data is simulated. It runs through exactly the same code as the camera, so you can see what the instrument does when you know the right answer.</p>
+      <div className="lab-head">
+        <h1>Lab</h1>
+        <p>A simulated person whose pulse you set. The signal goes through the same code as the camera’s, so here the right answer is known.</p>
       </div>
-      <div className="presets" role="group" aria-label="Scenarios">
-        {PRESETS.map((p, i) => (
-          <button key={p.name} aria-pressed={preset === i} onClick={() => {
-            setPreset(i)
+      <div className="experiments" role="group" aria-label="Experiments">
+        {EXPERIMENTS.map((p, i) => (
+          <button key={p.name} aria-pressed={experiment === i} onClick={() => {
+            setExperiment(i)
             setSettings({ ...SIM_DEFAULTS, ...p.set })
           }}>{p.name}</button>
         ))}
       </div>
-      <p className="preset-text">{preset !== null ? PRESETS[preset].text : 'Your own settings.'}</p>
-      <div className="bench">
-        <div className="stage-wrap">
-          <div className="stage sim">
-            {last && <Face regions={last.regions} control={last.control ?? undefined} skin={last.regions[0]} />}
-            <p className="stage-note">Simulated subject{settings.alive ? `, true rate ${settings.bpm} BPM` : ', no heartbeat'}</p>
-          </div>
-          <div className="sliders">
-            <label className="toggle">
-              <input type="checkbox" checked={settings.alive} onChange={(e) => {
-                setPreset(null)
-                setSettings({ ...settings, alive: e.target.checked })
-              }} />
-              Subject has a heartbeat
-            </label>
-            {SLIDERS.map((s) => (
-              <label key={s.key}>
-                <span>{s.label}<output>{s.show(settings[s.key] as number)}</output></span>
-                <input type="range" min={s.min} max={s.max} step={s.step} value={settings[s.key] as number} onChange={(e) => {
-                  setPreset(null)
-                  setSettings({ ...settings, [s.key]: Number(e.target.value) })
-                }} />
-              </label>
-            ))}
-          </div>
+      <p className="question">{current ? current.question : 'Your own settings.'}</p>
+      <div className="device with-controls">
+        <div className="stage">
+          {last && <Face regions={last.regions} control={last.control ?? undefined} />}
         </div>
         <div className="side">
           <Readout session={session} />
-          <Checks session={session} />
+          <dl className="outcome">
+            <dt>True rate</dt><dd>{settings.alive ? `${settings.bpm} BPM` : 'No heartbeat'}</dd>
+            <dt>Expected</dt><dd>{current ? current.expected : '–'}</dd>
+            <dt>Observed</dt><dd>{bpm === null ? 'No reading' : settings.alive ? `${Math.abs(bpm - settings.bpm).toFixed(1)} BPM off` : 'A false reading'}</dd>
+          </dl>
         </div>
+        <div className="controls" role="group" aria-label="Variables">
+          <label className="toggle">
+            <input type="checkbox" checked={settings.alive} onChange={(e) => {
+              setExperiment(null)
+              setSettings({ ...settings, alive: e.target.checked })
+            }} />
+            Subject has a heartbeat
+          </label>
+          {SLIDERS.map((s) => (
+            <label key={s.key}>
+              <span>{s.label}<output>{s.show(settings[s.key] as number)}</output></span>
+              <input type="range" min={s.min} max={s.max} step={s.step} value={settings[s.key] as number} onChange={(e) => {
+                setExperiment(null)
+                setSettings({ ...settings, [s.key]: Number(e.target.value) })
+              }} />
+            </label>
+          ))}
+        </div>
+        <PulseStrip session={session} revision={rev} animate />
+        <CheckRail session={session} />
+      </div>
+      <div className="under">
+        <p>Simulated data. It shows how the instrument behaves, not how accurate it is on people.</p>
+        <CheckTable session={session} />
       </div>
       <RecordStrip history={history} revision={rev} truthLabel={settings.alive ? 'True rate' : undefined} />
       <SignalPath session={session} revision={rev} animate />

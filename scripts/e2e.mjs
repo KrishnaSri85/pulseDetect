@@ -49,7 +49,8 @@ async function open(browser, hash = '', options = {}) {
   await page.goto(URL_ + hash)
   return { page, seen, close: () => context.close() }
 }
-const state = (page) => page.locator('.state').innerText()
+const state = (page) => page.locator('.readout').getAttribute('data-state')
+const RELEASED = '[data-state=released]'
 
 const plain = await chromium.launch({ channel: 'chrome' })
 const fake = await chromium.launch({ channel: 'chrome', args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] })
@@ -68,14 +69,14 @@ async function layout() {
 
 async function lab() {
   const { page, close } = await open(plain, '#/lab')
-  const failing = () => page.locator('.checks .bad .name').allInnerTexts()
-  await page.waitForSelector('.is-released')
-  check('Lab: good conditions release 72 BPM', /^7[123]/.test(await page.locator('.number').innerText()))
-  for (const [name, blame] of [['A photograph', null], ['Flashing screen', 'Background does not pulse'], ['Restless subject', 'Head still']]) {
+  const failing = () => page.locator('.rail .fail').evaluateAll((all) => all.map((e) => e.dataset.check))
+  await page.waitForSelector(RELEASED)
+  check('Lab: good conditions release 72 BPM', /^7[123]/.test(await page.locator('.figure').innerText()))
+  for (const [name, blame] of [['Photograph', null], ['Flashing screen', 'control'], ['Moving head', 'motion']]) {
     await page.getByRole('button', { name }).click()
     await page.waitForTimeout(600)
     const failed = await failing()
-    check(`Lab: ${name.toLowerCase()} is withheld`, (await state(page)) === 'Withheld' && (!blame || failed.includes(blame)), failed.join(', '))
+    check(`Lab: ${name.toLowerCase()} is withheld`, (await state(page)) === 'withheld' && (!blame || failed.includes(blame)), failed.join(', '))
   }
   await close()
 }
@@ -87,7 +88,7 @@ async function cameraProblems() {
   })
   await denied.page.getByText('Start camera').click()
   check('Blocked camera is explained', /permission is blocked/.test(await denied.page.locator('[role=alert]').innerText()))
-  check('...and can be retried', await denied.page.getByText('Start camera').isEnabled())
+  check('...and can be retried', await denied.page.getByRole('button', { name: 'Try again' }).isEnabled())
   await denied.close()
 
   const bad = await open(plain)
@@ -99,9 +100,9 @@ async function cameraProblems() {
 async function camera() {
   const { page, seen, close } = await open(fake, '', { permissions: ['camera'] })
   await page.getByText('Start camera').click()
-  await page.waitForSelector('.readout', { timeout: 40000 })
+  await page.waitForSelector('.readout:not([data-state=starting])', { timeout: 40000 })
   await page.waitForTimeout(3000)
-  check('Camera without a face says so and shows no number', (await state(page)) === 'No face' && !(await page.locator('.is-released').count()))
+  check('Camera without a face says so and shows no number', (await state(page)) === 'no-face' && !(await page.locator(RELEASED).count()))
   if (args.includes('--telemetry')) await page.waitForTimeout(75000)
   check('No request left our origin', !seen.outside.length, seen.outside.join(' '))
   check('No uncaught errors', !seen.errors.length, seen.errors.join(' '))
@@ -114,9 +115,9 @@ async function camera() {
 async function realClip() {
   const { page, close } = await open(plain)
   await page.setInputFiles('input[type=file]', clip)
-  await page.waitForSelector('.is-released', { timeout: 60000 }).catch(() => {})
-  const ok = await page.locator('.is-released').count()
-  check('Real clip releases a reading', ok, ok ? (await page.locator('.number').innerText()).replace(/\s+/g, ' ') : await state(page).catch(() => 'no result'))
+  await page.waitForSelector(RELEASED, { timeout: 60000 }).catch(() => {})
+  const ok = await page.locator(RELEASED).count()
+  check('Real clip releases a reading', ok, ok ? (await page.locator('.figure').innerText()).replace(/\s+/g, ' ') : await state(page).catch(() => 'no result'))
   await close()
 }
 
